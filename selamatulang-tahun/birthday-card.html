@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kartu Ucapan Digital</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    html, body, #app {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    
+    @keyframes floatBalloon {
+      0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+      25% { transform: translateY(-30px) translateX(15px) rotate(8deg); }
+      50% { transform: translateY(-25px) translateX(-12px) rotate(-6deg); }
+      75% { transform: translateY(-35px) translateX(10px) rotate(5deg); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    
+    @keyframes cardFloat3D {
+      0%, 100% { 
+        transform: perspective(1000px) rotateX(2deg) rotateY(-2deg) translateY(0px);
+      }
+      25% { 
+        transform: perspective(1000px) rotateX(-3deg) rotateY(3deg) translateY(-8px);
+      }
+      50% { 
+        transform: perspective(1000px) rotateX(2deg) rotateY(-1deg) translateY(-5px);
+      }
+      75% { 
+        transform: perspective(1000px) rotateX(-1deg) rotateY(2deg) translateY(-10px);
+      }
+    }
+    
+    @keyframes floatLove {
+      0%, 100% { 
+        transform: translateY(0px) scale(1);
+      }
+      50% { 
+        transform: translateY(-20px) scale(1.05);
+      }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { 
+        transform: scale(1);
+      }
+      50% { 
+        transform: scale(1.1);
+      }
+    }
+    
+    .love-button-wrapper {
+      position: relative;
+      cursor: pointer;
+      animation: floatLove 3s ease-in-out infinite;
+      transition: transform 0.3s ease;
+    }
+    
+    .love-button-wrapper:hover {
+      transform: scale(1.1);
+    }
+    
+    .love-button {
+      width: 200px;
+      height: 200px;
+      background: linear-gradient(135deg, #ff6b9d 0%, #ff1744 50%, #d81b60 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 60px rgba(255,23,68,0.4),
+                  inset 0 -10px 30px rgba(0,0,0,0.2),
+                  inset 0 10px 30px rgba(255,255,255,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .love-button::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    .love-icon {
+      position: relative;
+      z-index: 2;
+    }
+    
+    .envelope-wrapper {
+      position: relative;
+      width: 300px;
+      height: 200px;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+    
+    .envelope-wrapper:hover {
+      transform: scale(1.05);
+    }
+    
+    .envelope-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #ffffff 0%, #dbeafe 50%, #bfdbfe 100%);
+      border-radius: 10px;
+      box-shadow: 0 25px 70px rgba(59,130,246,0.3),
+                  inset 0 -8px 20px rgba(0,0,0,0.08),
+                  inset 0 8px 20px rgba(255,255,255,0.9);
+      transform: perspective(1000px) rotateX(5deg);
+      transition: transform 0.3s ease;
+    }
+    
+    .envelope-wrapper:hover .envelope-container {
+      transform: perspective(1000px) rotateX(0deg) translateY(-8px);
+      box-shadow: 0 30px 80px rgba(59,130,246,0.4),
+                  inset 0 -8px 20px rgba(0,0,0,0.08),
+                  inset 0 8px 20px rgba(255,255,255,0.9);
+    }
+    
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 150px solid transparent;
+      border-right: 150px solid transparent;
+      border-top: 100px solid #93c5fd;
+      transform-origin: top center;
+      transition: transform 0.8s ease;
+      z-index: 3;
+      filter: drop-shadow(0 8px 20px rgba(59,130,246,0.3));
+    }
+    
+    .envelope-wrapper.opened .envelope-flap {
+      transform: rotateX(-180deg);
+      border-top-color: #bfdbfe;
+    }
+    
+    .envelope-body {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 130px;
+      background: linear-gradient(135deg, #ffffff 0%, #dbeafe 50%, #bfdbfe 100%);
+      border-radius: 0 0 10px 10px;
+      z-index: 2;
+      box-shadow: inset 0 5px 15px rgba(0,0,0,0.08);
+    }
+    
+    .envelope-letter {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 85%;
+      height: 75%;
+      background: linear-gradient(135deg, #ffffff 0%, #fef6f8 100%);
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(239,68,68,0.25),
+                  inset 0 2px 5px rgba(255,255,255,0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      transition: transform 0.8s ease;
+    }
+    
+    .envelope-wrapper.opened .envelope-letter {
+      transform: translateX(-50%) translateY(-30px);
+      box-shadow: 0 15px 45px rgba(239,68,68,0.35);
+    }
+    
+    .card-scene {
+      perspective: 2000px;
+      width: 90%;
+      max-width: 800px;
+      height: 550px;
+    }
+    
+    .card-3d-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      animation: cardFloat3D 8s ease-in-out infinite;
+      filter: drop-shadow(0 25px 60px rgba(0,0,0,0.25));
+    }
+    
+    .card-book {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.9s;
+      transform-style: preserve-3d;
+    }
+    
+    .card-book.flipped {
+      transform: rotateY(-180deg);
+    }
+    
+    .card-page-single {
+      position: absolute;
+      width: 50%;
+      height: 100%;
+      backface-visibility: hidden;
+      background: linear-gradient(135deg, #ffffff 0%, #fafbfc 100%);
+      box-shadow: 0 15px 60px rgba(0,0,0,0.2);
+      border-radius: 12px;
+      padding: 50px 35px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .card-page-left {
+      left: 0;
+      border-right: 3px dashed #e5e7eb;
+      transform-origin: right center;
+    }
+    
+    .card-page-right {
+      right: 0;
+      transform: rotateY(180deg);
+      transform-origin: left center;
+    }
+    
+    .balloon-3d {
+      position: absolute;
+      width: 75px;
+      height: 90px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      animation: floatBalloon 5s ease-in-out infinite;
+      box-shadow: inset -12px -12px 25px rgba(0,0,0,0.15), 
+                  inset 12px 12px 25px rgba(255,255,255,0.4),
+                  0 15px 40px rgba(0,0,0,0.25);
+      filter: brightness(1.1);
+    }
+    
+    .balloon-3d::before {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 18px solid currentColor;
+      filter: brightness(0.7);
+    }
+    
+    .balloon-3d::after {
+      content: '';
+      position: absolute;
+      bottom: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3px;
+      height: 120px;
+      background: linear-gradient(to bottom, rgba(200,200,200,0.6) 0%, transparent 100%);
+      box-shadow: 0 0 3px rgba(0,0,0,0.2);
+    }
+    
+    .balloon-pink { 
+      background: linear-gradient(135deg, #ff6b9d 0%, #ff1744 100%);
+      color: #ff1744;
+      top: 5%; 
+      left: 5%; 
+      animation-delay: 0s;
+    }
+    
+    .balloon-yellow { 
+      background: linear-gradient(135deg, #ffd54f 0%, #ffb300 100%);
+      color: #ffb300;
+      top: 12%; 
+      right: 8%; 
+      animation-delay: 0.8s;
+    }
+    
+    .balloon-green { 
+      background: linear-gradient(135deg, #66bb6a 0%, #43a047 100%);
+      color: #43a047;
+      top: 30%; 
+      left: 3%; 
+      animation-delay: 1.6s;
+    }
+    
+    .balloon-purple { 
+      background: linear-gradient(135deg, #ab47bc 0%, #8e24aa 100%);
+      color: #8e24aa;
+      top: 50%; 
+      right: 5%; 
+      animation-delay: 2.4s;
+    }
+    
+    .balloon-orange { 
+      background: linear-gradient(135deg, #ff7043 0%, #f4511e 100%);
+      color: #f4511e;
+      bottom: 15%; 
+      left: 8%; 
+      animation-delay: 3.2s;
+    }
+    
+    .balloon-blue { 
+      background: linear-gradient(135deg, #42a5f5 0%, #1e88e5 100%);
+      color: #1e88e5;
+      top: 40%; 
+      right: 3%; 
+      animation-delay: 1.2s;
+    }
+    
+    .balloon-lime { 
+      background: linear-gradient(135deg, #d4e157 0%, #c0ca33 100%);
+      color: #c0ca33;
+      bottom: 20%; 
+      right: 12%; 
+      animation-delay: 2s;
+    }
+    
+    .balloon-cyan { 
+      background: linear-gradient(135deg, #26c6da 0%, #00acc1 100%);
+      color: #00acc1;
+      top: 20%; 
+      left: 12%; 
+      animation-delay: 0.4s;
+    }
+    
+    .hidden-view {
+      display: none;
+    }
+    
+    .fade-in-animation {
+      animation: fadeIn 1s ease-out;
+    }
+
+    @media (max-width: 768px) {
+      .love-button-wrapper {
+        transform: scale(0.85);
+      }
+      
+      .love-button {
+        width: 180px;
+        height: 180px;
+      }
+      
+      .envelope-wrapper {
+        width: 260px;
+        height: 170px;
+      }
+      
+      .envelope-flap {
+        border-left: 130px solid transparent;
+        border-right: 130px solid transparent;
+        border-top: 85px solid #93c5fd;
+      }
+      
+      .card-scene {
+        height: 650px;
+      }
+      
+      .card-page-single {
+        width: 100%;
+        padding: 35px 25px;
+      }
+      
+      .card-page-left {
+        border-right: none;
+        border-bottom: 3px dashed #e5e7eb;
+      }
+      
+      .card-book.flipped {
+        transform: rotateX(-180deg);
+      }
+      
+      .card-page-right {
+        transform: rotateX(180deg);
+      }
+      
+      .balloon-3d {
+        width: 55px;
+        height: 70px;
+      }
+      
+      .balloon-3d::after {
+        height: 90px;
+        bottom: -90px;
+      }
+      
+      #cardScreen .spotify-player-card {
+        bottom: 4px !important;
+        width: 90% !important;
+        max-width: 200px;
+        height: 70px !important;
+      }
+      
+      #cardScreen .spotify-player-card iframe {
+        height: 70px !important;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <main id="app" class="w-full h-full bg-gradient-to-br from-gray-50 via-white to-blue-50 overflow-auto"><!-- Spotify Love Screen -->
+   <section id="spotifyScreen" class="w-full h-full flex flex-col items-center justify-center p-4 gap-8">
+    <h2 class="text-2xl md:text-3xl font-bold text-gray-700 text-center mb-4" style="text-shadow: 0 2px 10px rgba(0,0,0,0.1);">Klik Lagunya 🎵</h2><!-- Spotify Player in Love Shape -->
+    <div class="love-button-wrapper" id="loveButton">
+     <div class="love-button">
+      <svg class="love-icon w-28 h-28 text-white" fill="currentColor" viewbox="0 0 20 20" style="filter: drop-shadow(0 4px 15px rgba(0,0,0,0.3));"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
+      </svg>
+     </div>
+    </div><!-- Spotify Player -->
+    <div class="bg-black rounded-xl shadow-2xl overflow-hidden" style="width: 300px; height: 90px;"><iframe style="border-radius:12px" src="https://open.spotify.com/embed/track/6DH13QYXK7lKkYHSU88N48?utm_source=generator&amp;autoplay=1" width="100%" height="90" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+   </section><!-- Envelope Screen -->
+   <section id="envelopeScreen" class="hidden-view w-full h-full flex flex-col items-center justify-center p-4">
+    <h2 class="text-2xl md:text-3xl font-bold text-gray-700 text-center mb-8" style="text-shadow: 0 2px 10px rgba(0,0,0,0.1);">Dari Cute Girl 💝</h2>
+    <div class="envelope-wrapper" id="envelopeElement">
+     <div class="envelope-container">
+      <div class="envelope-flap"></div>
+      <div class="envelope-body"></div>
+      <div class="envelope-letter">
+       <svg class="w-24 h-24 text-red-400 mb-4" fill="currentColor" viewbox="0 0 20 20" style="filter: drop-shadow(0 3px 10px rgba(239,68,68,0.5));"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
+       </svg>
+       <p class="text-gray-600 text-base font-medium" style="text-shadow: 0 1px 2px rgba(0,0,0,0.05);">Untuk Anda</p>
+      </div>
+     </div>
+    </div><button id="openButton" class="hidden-view mt-10 bg-gradient-to-r from-pink-400 via-purple-400 to-indigo-400 text-white px-10 py-3.5 rounded-full font-semibold shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300"> Buka Kartu </button>
+   </section><!-- Card Screen -->
+   <section id="cardScreen" class="hidden-view w-full h-full flex items-center justify-center p-4 relative"><!-- Colorful Balloons -->
+    <div class="balloon-3d balloon-pink"></div>
+    <div class="balloon-3d balloon-yellow"></div>
+    <div class="balloon-3d balloon-green"></div>
+    <div class="balloon-3d balloon-purple"></div>
+    <div class="balloon-3d balloon-orange"></div>
+    <div class="balloon-3d balloon-blue"></div>
+    <div class="balloon-3d balloon-lime"></div>
+    <div class="balloon-3d balloon-cyan"></div>
+    <div class="card-scene">
+     <div class="card-3d-container">
+      <div class="card-book" id="cardBook"><!-- Page 1 -->
+       <article class="card-page-single card-page-left">
+        <div class="w-36 h-36 rounded-full bg-gradient-to-br from-pink-100 to-purple-100 flex items-center justify-center mb-6 shadow-lg overflow-hidden"><img src="foto.jpeg" alt="Foto Birthday" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" style="display: block;">
+         <svg class="w-20 h-20 text-purple-400" fill="currentColor" viewbox="0 0 20 20" style="display: none;"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+         </svg>
+        </div>
+        <h1 id="recipientNameText" class="text-3xl md:text-4xl font-bold text-gray-800 mb-5 text-center">Happy Birthday!</h1>
+        <p id="greetingMessageText" class="text-gray-600 text-center text-lg md:text-xl leading-relaxed px-4">Selamat Ulang Tahun Sayangkuu!!</p><button id="flipButton" class="mt-8 text-purple-500 hover:text-purple-700 text-base font-semibold flex items-center gap-2 transition-colors"> Baca Pesan 
+         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+         </svg></button>
+       </article><!-- Page 2 -->
+       <article class="card-page-single card-page-right">
+        <div class="text-center mb-8">
+         <svg class="w-20 h-20 mx-auto text-pink-400 mb-5" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
+         </svg>
+        </div>
+        <p id="messageContentText" class="text-gray-700 text-center text-base md:text-lg leading-relaxed mb-8 px-4"> you’ve faced storms many wouldn’t survive,yet here you are — still standing,still loving,still trying. i see your streght,and i admire you depply.happy birthday ,love. let this be the year life is kinder to you. you deserve every bit of joy🥇🤍</p>
+        <p id="senderNameText" class="text-gray-500 text-center text-base italic mt-6">Cute Girl</p><button id="backButton" class="mt-8 text-gray-400 hover:text-gray-600 text-base font-semibold flex items-center gap-2 mx-auto transition-colors">
+         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+         </svg> Kembali </button>
+       </article>
+      </div>
+     </div>
+    </div><!-- Spotify Player -->
+    <div class="spotify-player-card absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black rounded-xl shadow-2xl overflow-hidden z-50" style="width: 220px; height: 80px;"><iframe style="border-radius:12px" src="https://open.spotify.com/embed/track/6DH13QYXK7lKkYHSU88N48?utm_source=generator&amp;autoplay=1" width="100%" height="80" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+   </section>
+  </main>
+  <script>
+    const defaultConfig = {
+      recipient_name: " Birthday!",
+      greeting_message: "Selamat Ulang Tahun Sayangku!!",
+      message_content: " you’ve faced storms many wouldn’t survive,yet here you are — still standing,still loving,still trying. i see your streght,and i admire you depply.happy birthday ,love. let this be the year life is kinder to you. you deserve every bit of joy🥇🤍",
+      sender_name: "Cute Girl",
+      background_color: "#f9fafb",
+      primary_color: "#ec4899",
+      secondary_color: "#a855f7",
+      text_color: "#1f2937",
+      accent_color: "#6366f1"
+    };
+
+    const loveButton = document.getElementById('loveButton');
+    const spotifyScreen = document.getElementById('spotifyScreen');
+    const envelopeScreen = document.getElementById('envelopeScreen');
+    const envelopeElement = document.getElementById('envelopeElement');
+    const openButton = document.getElementById('openButton');
+    const cardScreen = document.getElementById('cardScreen');
+    const cardBook = document.getElementById('cardBook');
+    const flipButton = document.getElementById('flipButton');
+    const backButton = document.getElementById('backButton');
+
+    // Love button click - go to envelope screen
+    loveButton.addEventListener('click', () => {
+      spotifyScreen.style.display = 'none';
+      envelopeScreen.classList.remove('hidden-view');
+      envelopeScreen.classList.add('fade-in-animation');
+    });
+
+    // Envelope click - open envelope
+    envelopeElement.addEventListener('click', () => {
+      envelopeElement.classList.add('opened');
+      setTimeout(() => {
+        openButton.classList.remove('hidden-view');
+        openButton.classList.add('fade-in-animation');
+      }, 700);
+    });
+
+    // Open button click - go to card screen
+    openButton.addEventListener('click', () => {
+      envelopeScreen.style.display = 'none';
+      cardScreen.classList.remove('hidden-view');
+      cardScreen.classList.add('fade-in-animation');
+    });
+
+    // Card flip buttons
+    flipButton.addEventListener('click', () => {
+      cardBook.classList.add('flipped');
+    });
+
+    backButton.addEventListener('click', () => {
+      cardBook.classList.remove('flipped');
+    });
+
+    async function onConfigChange(config) {
+      const recipientNameEl = document.getElementById('recipientNameText');
+      const greetingMessageEl = document.getElementById('greetingMessageText');
+      const messageContentEl = document.getElementById('messageContentText');
+      const senderNameEl = document.getElementById('senderNameText');
+      const appEl = document.getElementById('app');
+      const openBtnEl = document.getElementById('openButton');
+      const balloons = document.querySelectorAll('.balloon-3d');
+      
+      recipientNameEl.textContent = config.recipient_name || defaultConfig.recipient_name;
+      greetingMessageEl.textContent = config.greeting_message || defaultConfig.greeting_message;
+      messageContentEl.textContent = config.message_content || defaultConfig.message_content;
+      senderNameEl.textContent = config.sender_name || defaultConfig.sender_name;
+      
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const primaryColor = config.primary_color || defaultConfig.primary_color;
+      const secondaryColor = config.secondary_color || defaultConfig.secondary_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const accentColor = config.accent_color || defaultConfig.accent_color;
+      
+      appEl.style.background = `linear-gradient(to bottom right, ${bgColor}, #ffffff, ${accentColor}15)`;
+      openBtnEl.style.background = `linear-gradient(to right, ${primaryColor}, ${secondaryColor}, ${accentColor})`;
+      recipientNameEl.style.color = textColor;
+      greetingMessageEl.style.color = textColor;
+      messageContentEl.style.color = textColor;
+      senderNameEl.style.color = textColor;
+      
+      const balloonGradients = [
+        `linear-gradient(135deg, #ff6b9d 0%, #ff1744 100%)`,
+        `linear-gradient(135deg, #ffd54f 0%, #ffb300 100%)`,
+        `linear-gradient(135deg, #66bb6a 0%, #43a047 100%)`,
+        `linear-gradient(135deg, #ab47bc 0%, #8e24aa 100%)`,
+        `linear-gradient(135deg, #ff7043 0%, #f4511e 100%)`,
+        `linear-gradient(135deg, #42a5f5 0%, #1e88e5 100%)`,
+        `linear-gradient(135deg, #d4e157 0%, #c0ca33 100%)`,
+        `linear-gradient(135deg, #26c6da 0%, #00acc1 100%)`
+      ];
+      
+      balloons.forEach((balloon, index) => {
+        balloon.style.background = balloonGradients[index] || balloonGradients[0];
+      });
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              config.background_color = value;
+              window.elementSdk.setConfig({ background_color: value });
+            }
+          },
+          {
+            get: () => config.primary_color || defaultConfig.primary_color,
+            set: (value) => {
+              config.primary_color = value;
+              window.elementSdk.setConfig({ primary_color: value });
+            }
+          },
+          {
+            get: () => config.secondary_color || defaultConfig.secondary_color,
+            set: (value) => {
+              config.secondary_color = value;
+              window.elementSdk.setConfig({ secondary_color: value });
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => config.accent_color || defaultConfig.accent_color,
+            set: (value) => {
+              config.accent_color = value;
+              window.elementSdk.setConfig({ accent_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["recipient_name", config.recipient_name || defaultConfig.recipient_name],
+        ["greeting_message", config.greeting_message || defaultConfig.greeting_message],
+        ["message_content", config.message_content || defaultConfig.message_content],
+        ["sender_name", config.sender_name || defaultConfig.sender_name]
+      ]);
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b47472f72fd4b1b',t:'MTc2NjgyMjM2MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
